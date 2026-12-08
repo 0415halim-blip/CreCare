@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>크레케어 (CreCare) - 도마뱀 집사 캘린더 & AI 집중케어</title>
+  <!-- Load Google Fonts: Pretendard-like clean Korean sans + Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            display: ['"Outfit"', '"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#F5F7F4',
+            warmSand: '#EBF0E9',
+            mintSoft: '#DFF2E6',
+            mintDeep: '#1E6B47',
+            butterSoft: '#FFF3DC',
+            butterGold: '#F59E0B',
+            coralSoft: '#FDE8E2',
+            coralDeep: '#E05A47',
+            ink: '#1A241E',
+            muted: '#64736A',
+          },
+          boxShadow: {
+            soft: '0 18px 40px -12px rgba(26, 56, 40, 0.12)',
+            card: '0 8px 24px -6px rgba(26, 56, 40, 0.07)',
+            pill: '0 6px 18px -4px rgba(30, 107, 71, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-gradient-to-b from-[#E5F2E9] via-[#F4F7F3] to-[#EEF3EC] text-ink font-sans antialiased min-h-screen flex flex-col selection:bg-mintSoft selection:text-mintDeep">
+
+  <!-- Toast Notification Container (No alert() used) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header (Clean Glass Pill Header) -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-emerald-950/5">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo + Dimensional Crested Gecko Emblem -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-pill shrink-0">
+          <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 19 L14 14 L21 15 L19 10 L26 14 L27 9 L32 13 L37 9 L38 14 L45 10 L43 15 L50 14 L46 19" fill="#FBBF24" stroke="#5A3318" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M18 22 C16 14, 48 14, 46 22 C50 28, 49 41, 38 46 C34 48, 30 48, 26 46 C15 41, 14 28, 18 22 Z" fill="#FDE08D" stroke="#5A3318" stroke-width="2.2"/>
+            <path d="M23 19 C28 17, 36 17, 41 19 L38 35 C34 37, 30 37, 26 35 Z" fill="#FFF7DC"/>
+            <circle cx="21" cy="27" r="5.2" fill="#D97706" stroke="#5A3318" stroke-width="1.8"/>
+            <ellipse cx="21" cy="27" rx="1.6" ry="4" fill="#1F1A17"/>
+            <circle cx="19.8" cy="25.5" r="1.2" fill="#FFFFFF"/>
+            <circle cx="43" cy="27" r="5.2" fill="#D97706" stroke="#5A3318" stroke-width="1.8"/>
+            <ellipse cx="43" cy="27" rx="1.6" ry="4" fill="#1F1A17"/>
+            <circle cx="41.8" cy="25.5" r="1.2" fill="#FFFFFF"/>
+            <path d="M24 38 Q32 43 40 38" stroke="#5A3318" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-lg tracking-tight text-ink">CreCare</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-mintSoft text-mintDeep">크레케어</span>
+          </div>
+          <p class="text-[11px] text-muted hidden sm:block">다개체 도마뱀 캘린더 · AI 하루 집중케어</p>
+        </div>
+      </div>
+
+      <!-- Account Badge + Main Navigation Tabs -->
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <!-- Current Logged-in Keeper Account Pill -->
+        <button
+          id="openAccountModalBtn"
+          type="button"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-cream hover:bg-mintSoft/70 border border-emerald-950/10 text-xs font-bold text-ink transition cursor-pointer"
+          title="회원가입 / 로그인 / 계정 전환"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="headerAccountNickname">집사님</span>
+          <span id="headerAccountHandle" class="text-[11px] font-normal text-muted">@cre_keeper</span>
+          <span class="text-[10px] text-mintDeep font-extrabold ml-0.5">계정전환</span>
+        </button>
+
+        <nav class="flex items-center gap-1 bg-warmSand/90 p-1 rounded-full border border-emerald-950/5" aria-label="주요 메뉴">
+          <button
+            data-tab="calendar"
+            class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-mintDeep shadow-2xs cursor-pointer"
+          >
+            📅 캘린더 · AI케어
+          </button>
+          <button
+            data-tab="profile"
+            class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-muted hover:text-ink transition-all cursor-pointer"
+          >
+            🪪 주인 MY
+          </button>
+          <button
+            data-tab="community"
+            class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-muted hover:text-ink transition-all cursor-pointer"
+          >
+            💬 집사 소통방
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Multi-Gecko Switcher Bar -->
+  <div class="bg-white/60 backdrop-blur-md border-b border-emerald-950/5">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="geckoSwitcherList" aria-label="내 도마뱀 선택">
+        <!-- Populated dynamically with user's geckos -->
+      </div>
+      <button
+        id="quickAddGeckoBtn"
+        type="button"
+        class="shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white hover:bg-mintSoft text-mintDeep text-xs font-extrabold border border-emerald-800/15 shadow-2xs transition cursor-pointer"
+      >
+        <span>+ 도마뱀 추가</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: CALENDAR & AI FOCUSED CARE DASHBOARD               -->
+    <!-- ========================================================= -->
+    <section id="tab-calendar" class="tab-panel space-y-6">
+
+      <!-- Reference-Inspired Plush Terrarium Hero + Overlapping Clean White Cards -->
+      <div class="relative rounded-[34px] overflow-hidden shadow-soft bg-gradient-to-br from-[#2C8C5E] via-[#4BB07A] to-[#F4A259] p-1">
+        <!-- Soft Terrarium Leaf & Sunlight Bokeh Accents -->
+        <div class="relative rounded-[31px] overflow-hidden bg-gradient-to-br from-[#288256]/95 via-[#3FA370]/90 to-[#F39C52]/90 pt-5 px-5 pb-5 sm:pt-7 sm:px-7 sm:pb-6">
+          <div class="pointer-events-none absolute -top-16 -left-12 w-56 h-56 rounded-full bg-emerald-300/25 blur-2xl"></div>
+          <div class="pointer-events-none absolute -top-10 right-10 w-64 h-64 rounded-full bg-amber-200/30 blur-2xl"></div>
+
+          <!-- Top Hero Row: Big Dimensional Peeking Crested Gecko + Bold Greeting -->
+          <div class="relative flex flex-col md:flex-row items-center md:items-end justify-between gap-4 pb-5">
+            <div class="flex flex-col sm:flex-row items-center sm:items-end gap-4 text-center sm:text-left">
+              <!-- Dimensional 3D-Shaded Crested Gecko Mascot -->
+              <div class="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 drop-shadow-[0_14px_20px_rgba(18,54,36,0.32)]">
+                <svg viewBox="0 0 220 220" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="크레스티드 게코 마스코트">
+                  <defs>
+                    <radialGradient id="geckoBodyGrad" cx="42%" cy="32%" r="68%">
+                      <stop offset="0%" stop-color="#FFE09E"/>
+                      <stop offset="55%" stop-color="#F6A94B"/>
+                      <stop offset="100%" stop-color="#C96E24"/>
+                    </radialGradient>
+                    <radialGradient id="geckoHeadGrad" cx="45%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#FFE7B3"/>
+                      <stop offset="58%" stop-color="#F7B052"/>
+                      <stop offset="100%" stop-color="#CC7226"/>
+                    </radialGradient>
+                    <radialGradient id="geckoEyeGrad" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#FDE047"/>
+                      <stop offset="65%" stop-color="#D97706"/>
+                      <stop offset="100%" stop-color="#78350F"/>
+                    </radialGradient>
+                    <linearGradient id="crestGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#FBBF24"/>
+                      <stop offset="100%" stop-color="#B45309"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Soft Ambient Halo -->
+                  <circle cx="110" cy="116" r="86" fill="#FFFFFF" fill-opacity="0.16" />
+
+                  <!-- Prehensile Tail -->
+                  <path d="M148 158 C184 156, 198 128, 184 106 C174 91, 158 98, 165 112 C171 124, 182 117, 178 108" stroke="url(#geckoBodyGrad)" stroke-width="14" stroke-linecap="round"/>
+                  <ellipse cx="177" cy="107" rx="5.5" ry="3.5" transform="rotate(-35 177 107)" fill="#FFF3D6"/>
+
+                  <!-- Torso -->
+                  <ellipse cx="112" cy="146" rx="35" ry="28" fill="url(#geckoBodyGrad)"/>
+                  <path d="M98 125 C106 121, 118 121, 126 125 L123 163 C116 166, 108 166, 101 163 Z" fill="#FFF4DC" fill-opacity="0.9"/>
+
+                  <!-- Waving Left Arm with Sticky Gecko Pads -->
+                  <path d="M86 132 C68 122, 56 108, 52 94" stroke="url(#geckoBodyGrad)" stroke-width="11" stroke-linecap="round"/>
+                  <circle cx="51" cy="91" r="7" fill="url(#geckoBodyGrad)"/>
+                  <circle cx="42" cy="87" r="3.3" fill="#FFF3D6"/>
+                  <circle cx="45" cy="80" r="3.3" fill="#FFF3D6"/>
+                  <circle cx="52" cy="78" r="3.3" fill="#FFF3D6"/>
+                  <circle cx="59" cy="81" r="3.3" fill="#FFF3D6"/>
+                  <circle cx="61" cy="88" r="3.1" fill="#FFF3D6"/>
+
+                  <!-- Right Arm -->
+                  <path d="M134 134 C144 146, 145 162, 141 174" stroke="url(#geckoBodyGrad)" stroke-width="10.5" stroke-linecap="round"/>
+
+                  <!-- Triangular Head -->
+                  <path d="M70 62 C68 41, 152 41, 150 62 C160 77, 157 105, 131 118 C118 125, 102 125, 89 118 C63 105, 60 77, 70 62 Z" fill="url(#geckoHeadGrad)"/>
+                  <path d="M84 53 C98 48, 122 48, 136 53 L127 92 C117 96, 103 96, 93 92 Z" fill="#FFF6E0" fill-opacity="0.88"/>
+
+                  <!-- Eyelash & Cranial Crests -->
+                  <path d="M68 65 L58 56 L71 58 L65 48 L77 53 L76 42 L86 49 L89 39 L97 47" fill="url(#crestGrad)"/>
+                  <path d="M152 65 L162 56 L149 58 L155 48 L143 53 L144 42 L134 49 L131 39 L123 47" fill="url(#crestGrad)"/>
+
+                  <!-- Dalmatian Spots -->
+                  <circle cx="104" cy="60" r="2.3" fill="#7C3F14"/>
+                  <circle cx="118" cy="64" r="2" fill="#7C3F14"/>
+                  <circle cx="96" cy="72" r="1.8" fill="#7C3F14"/>
+                  <circle cx="123" cy="76" r="2.2" fill="#7C3F14"/>
+
+                  <!-- Expressive Glossy Reptile Eyes -->
+                  <circle cx="77" cy="76" r="14.5" fill="url(#geckoEyeGrad)"/>
+                  <ellipse cx="77" cy="76" rx="3.6" ry="10.8" fill="#181310"/>
+                  <circle cx="73.5" cy="71" r="3.4" fill="#FFFFFF"/>
+                  <circle cx="80" cy="80" r="1.4" fill="#FFFFFF" fill-opacity="0.8"/>
+
+                  <circle cx="143" cy="76" r="14.5" fill="url(#geckoEyeGrad)"/>
+                  <ellipse cx="143" cy="76" rx="3.6" ry="10.8" fill="#181310"/>
+                  <circle cx="139.5" cy="71" r="3.4" fill="#FFFFFF"/>
+                  <circle cx="146" cy="80" r="1.4" fill="#FFFFFF" fill-opacity="0.8"/>
+
+                  <!-- Nostrils -->
+                  <circle cx="103" cy="94" r="1.7" fill="#7C3F14"/>
+                  <circle cx="117" cy="94" r="1.7" fill="#7C3F14"/>
+
+                  <!-- Happy Smile & Tongue -->
+                  <path d="M87 96 Q110 116 133 96 Q128 113 110 113 Q92 113 87 96 Z" fill="#B93838"/>
+                  <path d="M98 106 Q110 100 122 106 Q118 113 110 113 Q102 113 98 106 Z" fill="#FF9AA2"/>
+                </svg>
+                <span id="mascotMoodBadge" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full bg-white text-mintDeep text-[11px] font-extrabold shadow-md">
+                  집중케어 코치
+                </span>
+              </div>
+
+              <!-- Bold Reference-Style Hero Headline -->
+              <div class="space-y-1.5 text-white pb-1">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold">
+                  <span>✨ AI 하루 맞춤 집중케어</span>
+                  <span>·</span>
+                  <span id="heroGeckoBadge">모찌 · 크레스티드 게코</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-xs">
+                  오늘의 도마뱀 케어 리포트
+                </h2>
+                <p class="text-xs sm:text-sm text-white/90 font-medium">
+                  기록된 급여·온습도·체중을 분석해 매일 한 줄 집중 처방을 드려요
+                </p>
+              </div>
+            </div>
+
+            <button
+              id="refreshAiBtn"
+              type="button"
+              class="shrink-0 text-xs font-extrabold text-mintDeep bg-white hover:bg-mintSoft px-4 py-2.5 rounded-full shadow-md transition active:scale-95 cursor-pointer"
+            >
+              🔄 케어 다시 분석
+            </button>
+          </div>
+
+          <!-- Overlapping Clean White Dashboard Cards (Like Reference Streaks & Metrics) -->
+          <div class="space-y-3">
+            <!-- White Card 1: One-Line Focused Care Prescription -->
+            <div class="bg-white rounded-[24px] p-4 sm:p-5 shadow-card space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-coralDeep bg-coralSoft px-2.5 py-0.5 rounded-full">
+                  🩺 오늘의 한 줄 집중케어 처방
+                </span>
+                <span class="text-[11px] font-bold text-muted">AI 실시간 진단</span>
+              </div>
+              <p id="aiOneLiner" class="text-base sm:text-lg font-extrabold text-ink leading-snug pt-0.5">
+                기록을 불러오는 중입니다...
+              </p>
+              <p id="aiDetailAdvice" class="text-xs sm:text-sm text-muted leading-relaxed">
+                최근 급여 간격, 온·습도, 몸무게 변화를 종합해 맞춤 가이드를 제공합니다.
+              </p>
+            </div>
+
+            <!-- White Card 2: 4 Clean Pill Metric Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="bg-white/95 backdrop-blur-xs rounded-[20px] px-3.5 py-3 shadow-card">
+                <span class="text-muted block text-[11px] font-semibold">🍖 마지막 급여</span>
+                <strong id="statLastFed" class="text-ink font-extrabold text-sm mt-0.5 block">-</strong>
+              </div>
+              <div class="bg-white/95 backdrop-blur-xs rounded-[20px] px-3.5 py-3 shadow-card">
+                <span class="text-muted block text-[11px] font-semibold">🌡️ 최근 온도 / 습도</span>
+                <strong id="statTempHum" class="text-ink font-extrabold text-sm mt-0.5 block">-</strong>
+              </div>
+              <div class="bg-white/95 backdrop-blur-xs rounded-[20px] px-3.5 py-3 shadow-card">
+                <span class="text-muted block text-[11px] font-semibold">⚖️ 최근 몸무게</span>
+                <strong id="statWeight" class="text-ink font-extrabold text-sm mt-0.5 block">-</strong>
+              </div>
+              <div class="bg-white/95 backdrop-blur-xs rounded-[20px] px-3.5 py-3 shadow-card">
+                <span class="text-muted block text-[11px] font-semibold">🌿 집사 케어 지수</span>
+                <strong id="statCareScore" class="text-mintDeep font-extrabold text-sm mt-0.5 block">-</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar + Daily Log Form Split Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: Interactive Monthly Calendar + Weight Trend Chart (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-emerald-950/5 shadow-card">
+            <!-- Month Controls -->
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 id="calendarMonthTitle" class="font-display text-lg sm:text-xl font-extrabold text-ink">2026년 12월</h3>
+                <p class="text-xs text-muted">날짜를 눌러 밥 준 날·밥 양·온습도를 기록하세요</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="prevMonthBtn" type="button" class="w-8 h-8 rounded-full bg-warmSand hover:bg-emerald-100 text-ink text-xs font-bold transition cursor-pointer" aria-label="이전 달">◀</button>
+                <button id="todayBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-mintSoft hover:bg-emerald-200/70 text-mintDeep text-xs font-extrabold transition cursor-pointer">오늘</button>
+                <button id="nextMonthBtn" type="button" class="w-8 h-8 rounded-full bg-warmSand hover:bg-emerald-100 text-ink text-xs font-bold transition cursor-pointer" aria-label="다음 달">▶</button>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-muted mb-3 px-1">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-coralDeep inline-block"></span> 밥 준 날</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> 온·습도</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-mintDeep inline-block"></span> 몸무게</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 탈피/배변</span>
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="grid grid-cols-7 text-center text-xs font-bold text-muted pb-2 border-b border-stone-100">
+              <div class="text-coralDeep">일</div>
+              <div>월</div>
+              <div>화</div>
+              <div>수</div>
+              <div>목</div>
+              <div>금</div>
+              <div class="text-sky-600">토</div>
+            </div>
+
+            <!-- Calendar Days Grid -->
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 pt-2"></div>
+          </div>
+
+          <!-- Weight Growth Trend Mini Chart Card -->
+          <div class="bg-white rounded-[28px] p-5 border border-emerald-950/5 shadow-card">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-ink">⚖️ 몸무게 성장 추이</h4>
+                <p id="weightTrendSummary" class="text-xs text-muted">최근 기록된 체중 변화를 한눈에 확인해요</p>
+              </div>
+              <span id="weightDeltaBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-mintSoft text-mintDeep">데이터 수집 중</span>
+            </div>
+            <div id="weightChartBox" class="w-full h-32 bg-cream rounded-2xl border border-emerald-950/5 p-2 flex items-center justify-center">
+              <!-- SVG Weight Trend Chart injected here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Selected Date Care Log Editor (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-[28px] p-5 sm:p-6 border border-emerald-950/5 shadow-card space-y-4">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+            <div>
+              <span class="text-[11px] font-extrabold text-mintDeep bg-mintSoft px-3 py-0.5 rounded-full">선택한 날짜 기록</span>
+              <h3 id="selectedDateLabel" class="text-lg font-extrabold text-ink mt-1">2026년 12월 8일</h3>
+            </div>
+            <button
+              id="deleteLogBtn"
+              type="button"
+              class="hidden text-xs font-bold text-coralDeep hover:bg-coralSoft px-3 py-1.5 rounded-full transition cursor-pointer"
+            >
+              기록 삭제
+            </button>
+          </div>
+
+          <form id="careLogForm" class="space-y-4">
+            <!-- Feeding Section -->
+            <div class="p-4 rounded-[22px] bg-coralSoft/55 border border-coralDeep/15 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input id="logFed" type="checkbox" class="w-4 h-4 accent-coralDeep rounded cursor-pointer" />
+                  <span class="text-sm font-extrabold text-ink">🍖 오늘 밥 줬어요!</span>
+                </label>
+                <span class="text-[11px] text-coralDeep font-bold">급여 체크</span>
+              </div>
+
+              <div id="feedingDetails" class="space-y-2.5">
+                <div>
+                  <label for="logFoodType" class="block text-xs font-bold text-muted mb-1">무엇을 줬나요? (먹이 종류)</label>
+                  <select
+                    id="logFoodType"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200/80 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-mintDeep"
+                  >
+                    <option value="슈퍼푸드 (파파야/무화과)">슈퍼푸드 (파파야/무화과)</option>
+                    <option value="슈퍼푸드 (곤충 단백질 블렌드)">슈퍼푸드 (곤충 단백질 블렌드)</option>
+                    <option value="귀뚜라미 + 칼슘/D3 더스팅">귀뚜라미 + 칼슘/D3 더스팅</option>
+                    <option value="밀웜 / 두비아 로치">밀웜 / 두비아 로치</option>
+                    <option value="칼슘제 / 유산균 급여">칼슘제 / 유산균 급여</option>
+                    <option value="직접 입력">기타 (아래 메모에 기입)</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="logFoodAmount" class="block text-xs font-bold text-muted mb-1">밥 양 (급여량)</label>
+                    <input
+                      id="logFoodAmount"
+                      type="text"
+                      placeholder="예: 1.5ml, 귀뚜라미 4마리"
+                      class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200/80 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep"
+                    />
+                  </div>
+                  <div>
+                    <label for="logFeedingResponse" class="block text-xs font-bold text-muted mb-1">섭식 반응</label>
+                    <select
+                      id="logFeedingResponse"
+                      class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200/80 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-mintDeep"
+                    >
+                      <option value="완식 (잘 먹음)">😋 완식 (잘 먹음)</option>
+                      <option value="절반 정도 먹음">🙂 절반 정도 먹음</option>
+                      <option value="소량 핥아먹음">🤏 소량 핥아먹음</option>
+                      <option value="거부 / 안 먹음">🙅 거부 / 안 먹음</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Temperature & Humidity Section -->
+            <div class="p-4 rounded-[22px] bg-sky-50/75 border border-sky-200/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-extrabold text-sky-900">🌡️ 사육장 온·습도 기록</p>
+                <button
+                  id="quickIdealEnvBtn"
+                  type="button"
+                  class="text-[11px] font-bold text-sky-800 bg-white hover:bg-sky-100 px-2.5 py-1 rounded-full border border-sky-200 transition cursor-pointer"
+                >
+                  ⚡ 적정 온습도 채우기
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="logTemp" class="block text-xs font-bold text-muted mb-1">온도 (°C)</label>
+                  <input
+                    id="logTemp"
+                    type="number"
+                    step="0.1"
+                    min="10"
+                    max="45"
+                    placeholder="예: 24.5"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
+                <div>
+                  <label for="logHumidity" class="block text-xs font-bold text-muted mb-1">습도 (%)</label>
+                  <input
+                    id="logHumidity"
+                    type="number"
+                    step="1"
+                    min="10"
+                    max="100"
+                    placeholder="예: 65"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Weight, Shed/Poop & Special Memo -->
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="logWeight" class="block text-xs font-bold text-muted mb-1">⚖️ 몸무게 (g)</label>
+                  <input
+                    id="logWeight"
+                    type="number"
+                    step="0.1"
+                    min="0.5"
+                    max="2000"
+                    placeholder="예: 34.2"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-stone-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep"
+                  />
+                </div>
+                <div>
+                  <label for="logCondition" class="block text-xs font-bold text-muted mb-1">✨ 탈피 / 배변 체크</label>
+                  <select
+                    id="logCondition"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-stone-200/80 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-mintDeep"
+                  >
+                    <option value="">특이사항 없음</option>
+                    <option value="정상 배변 확인">💩 정상 배변 확인</option>
+                    <option value="탈피 완료 (깨끗함)">✨ 탈피 완료 (깨끗함)</option>
+                    <option value="탈피 전조 (하얗게 뜸)">🌫️ 탈피 전조 (하얗게 뜸)</option>
+                    <option value="발가락/꼬리 탈피 껍질 잔여">⚠️ 탈피 껍질 잔여 (습식 필요)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="logMemo" class="block text-xs font-bold text-muted mb-1">📝 특이사항 / 집중케어 메모</label>
+                <input
+                  id="logMemo"
+                  type="text"
+                  placeholder="예: 분무 후 벽면 물방울 잘 핥아먹음, 핸들링 5분"
+                  class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-stone-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep"
+                />
+              </div>
+            </div>
+
+            <!-- Reference-Style Gradient Pill CTA Button -->
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-full bg-gradient-to-r from-[#237A52] via-[#349B6B] to-[#F08A4B] hover:opacity-95 text-white font-extrabold text-sm shadow-pill transition active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>💾 기록 저장하고 AI 맞춤케어 받기</span>
+              <span class="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-xs">→</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: KEEPER MY (MULTI-GECKO ROSTER & NOVELTY PET ID)    -->
+    <!-- ========================================================= -->
+    <section id="tab-profile" class="tab-panel hidden space-y-6">
+
+      <!-- Multi-Gecko Roster Management Bar -->
+      <div class="bg-white rounded-[28px] p-5 border border-emerald-950/5 shadow-card space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-ink">🦎 우리 집 도마뱀 식구들 (<span id="geckoCountLabel">2</span>마리)</h3>
+            <p class="text-xs text-muted">카드를 눌러 개체별 디지털 애완동물 신분증과 정보를 확인·수정하세요</p>
+          </div>
+          <button
+            id="myTabAddGeckoBtn"
+            type="button"
+            class="px-4 py-2 rounded-full bg-mintSoft hover:bg-emerald-200/70 text-mintDeep text-xs font-extrabold transition cursor-pointer"
+          >
+            + 새 도마뱀 등록하기
+          </button>
+        </div>
+
+        <div id="myGeckoRosterGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <!-- Multi-gecko mini cards injected here -->
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Authentic Pet ID / Driver-License Style Digital Reptile ID Card (6 cols) -->
+        <div class="lg:col-span-6 space-y-3">
+          <div
+            class="relative overflow-hidden rounded-[26px] border-2 border-emerald-900/25 shadow-soft select-none"
+            style="background: linear-gradient(135deg, #E8F3EC 0%, #F7F5EA 48%, #E4EFE9 100%);"
+          >
+            <!-- Subtle Security Guilloche / Grid Pattern Overlay -->
+            <div
+              class="absolute inset-0 opacity-25 pointer-events-none"
+              style="background-image: radial-gradient(#2A6F4E 0.65px, transparent 0.65px), radial-gradient(#D96B52 0.5px, #FAF9F5 0.5px); background-size: 16px 16px; background-position: 0 0, 8px 8px;"
+            ></div>
+            <!-- Diagonal Security Watermark -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.06] -rotate-12">
+              <span class="font-display font-extrabold text-4xl sm:text-5xl tracking-widest text-mintDeep whitespace-nowrap">
+                CRECARE PET ID
+              </span>
+            </div>
+
+            <!-- Top Official Header Strip -->
+            <div class="relative bg-gradient-to-r from-mintDeep via-emerald-800 to-teal-900 px-5 py-3 text-white flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-base">
+                  🦎
+                </div>
+                <div>
+                  <p class="font-display text-[10px] font-bold tracking-[0.18em] text-emerald-200 uppercase">
+                    REPUBLIC OF GECKO · PET ID CARD
+                  </p>
+                  <h3 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">
+                    반려 도마뱀 등록 신분증
+                  </h3>
+                </div>
+              </div>
+              <div class="text-right">
+                <span id="idCardNoBadge" class="inline-block font-display text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-300 text-emerald-950 shadow-2xs">
+                  NO. CRC-2026-001
+                </span>
+                <p class="text-[9px] text-emerald-200/90 mt-0.5 font-semibold">OFFICIAL KEEPER PASS</p>
+              </div>
+            </div>
+
+            <!-- Main License Body -->
+            <div class="relative p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-stretch">
+                <!-- Left Portrait Box + D-Day Stamp -->
+                <div class="shrink-0 flex flex-col items-center gap-2">
+                  <div class="relative w-28 h-32 rounded-2xl bg-sky-100/80 border-2 border-emerald-900/20 overflow-hidden shadow-xs">
+                    <img
+                      id="profilePreviewImg"
+                      src=""
+                      alt="도마뱀 신분증 사진"
+                      class="w-full h-full object-cover"
+                    />
+                    <!-- Subtle Hologram Seal Corner -->
+                    <div class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-gradient-to-tr from-amber-300/80 via-emerald-300/80 to-sky-300/80 border border-white/80 flex items-center justify-center text-[10px] shadow-2xs" title="공식 인증 홀로그램">
+                      ✨
+                    </div>
+                  </div>
+                  <div class="w-28 text-center bg-white/85 border border-emerald-900/15 rounded-xl py-1 px-2">
+                    <span id="idCardStageBadge" class="block text-[10px] font-extrabold text-mintDeep">아성체</span>
+                    <span id="idCardDday" class="block text-[11px] font-bold text-ink">D+0일</span>
+                  </div>
+                </div>
+
+                <!-- Right Structured Driver-License Fields -->
+                <div class="flex-1 w-full space-y-2 text-xs">
+                  <div class="border-b border-emerald-900/15 pb-1.5 flex items-baseline justify-between gap-2">
+                    <div>
+                      <span class="block text-[10px] font-display font-bold tracking-wider text-mintDeep uppercase">NAME / 성명</span>
+                      <h4 id="idCardName" class="text-xl font-extrabold text-ink tracking-tight">모찌</h4>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-coralSoft text-coralDeep font-extrabold text-[10px] border border-coralDeep/20">
+                      CARE CLASS A
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-x-3 gap-y-2 pt-0.5">
+                    <div>
+                      <span class="block text-[10px] font-display font-bold text-muted uppercase">SPECIES / 종</span>
+                      <p id="idCardSpeciesType" class="font-extrabold text-ink text-xs sm:text-[13px] truncate">크레스티드 게코</p>
+                    </div>
+                    <div>
+                      <span class="block text-[10px] font-display font-bold text-muted uppercase">MORPH / 모프</span>
+                      <p id="idCardMorph" class="font-extrabold text-ink text-xs sm:text-[13px] truncate">릴리화이트</p>
+                    </div>
+                    <div>
+                      <span class="block text-[10px] font-display font-bold text-muted uppercase">BIRTH / 해칭일</span>
+                      <p id="idCardBirthday" class="font-bold text-ink text-xs">2025-05-14</p>
+                    </div>
+                    <div>
+                      <span class="block text-[10px] font-display font-bold text-muted uppercase">WEIGHT / 최근체중</span>
+                      <p id="idCardWeight" class="font-extrabold text-mintDeep text-xs">34.2 g</p>
+                    </div>
+                  </div>
+
+                  <!-- Special Care Notes Strip -->
+                  <div class="pt-1">
+                    <span class="block text-[10px] font-display font-bold text-muted uppercase">SPECIAL NOTES / 특이·주의사항</span>
+                    <p id="idCardNotes" class="mt-0.5 bg-white/80 rounded-xl px-2.5 py-1.5 border border-emerald-900/10 text-[11px] font-medium text-ink leading-snug line-clamp-2">
+                      파파야 맛 슈퍼푸드를 가장 좋아하고, 꼬리 끝이 살짝 휘어있어요. 탈피 전 습도 70% 필수!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Signature & Keeper Contact Strip (Like Driver License Signature) -->
+              <div class="pt-2.5 border-t border-dashed border-emerald-900/25 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold text-muted uppercase">KEEPER SIGN:</span>
+                  <span id="idCardKeeperSig" class="font-extrabold italic text-mintDeep underline decoration-emerald-700/40">
+                    크레집사
+                  </span>
+                </div>
+                <div class="flex items-center gap-2 font-display font-bold text-ink">
+                  <span id="idCardKeeperContact" class="text-xs">010-CRE-CARE</span>
+                  <span class="px-2 py-0.5 rounded bg-mintDeep text-white text-[10px]">VERIFIED</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Honest Storage & Account Sync Info Banner -->
+          <div class="rounded-2xl bg-butterSoft/80 border border-amber-200/90 p-3.5 text-xs text-amber-950 space-y-1">
+            <p class="font-extrabold flex items-center gap-1.5">
+              <span>ℹ️</span>
+              <span id="storageHonestyTitle">저장 방식 안내: 현재 브라우저(localStorage) 계정별 저장 모드</span>
+            </p>
+            <p id="storageHonestyDesc" class="text-[11px] text-amber-900/90 leading-relaxed">
+              회원가입 및 로그인한 계정별로 도마뱀 프로필, 캘린더 기록, AI 케어 상태, 커뮤니티 글이 브라우저 저장소에 저장됩니다. 다른 기기나 시크릿 창에서도 쓰려면 <strong>JSON 백업 내보내기/불러오기</strong>를 활용하세요.
+            </p>
+          </div>
+        </div>
+
+        <!-- Gecko Profile Edit Form (6 cols) -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card">
+          <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-3.5 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-coralDeep bg-coralSoft px-2.5 py-0.5 rounded-full">내 도마뱀 정보 입력</span>
+              <h3 id="profileFormHeading" class="text-lg font-extrabold text-ink mt-1.5">도마뱀 정보 수정</h3>
+            </div>
+            <button
+              id="deleteCurrentGeckoBtn"
+              type="button"
+              class="text-xs font-semibold text-coralDeep hover:bg-coralSoft px-2.5 py-1.5 rounded-xl transition cursor-pointer"
+            >
+              개체 삭제
+            </button>
+          </div>
+
+          <form id="profileForm" class="space-y-4">
+            <!-- Photo Upload -->
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="px-3.5 py-2 rounded-xl bg-mintSoft hover:bg-emerald-100 text-mintDeep text-xs font-bold cursor-pointer transition">
+                📷 도마뱀 사진 선택
+                <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button
+                id="useDefaultAvatarBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-warmSand hover:bg-stone-200/70 text-ink text-xs font-semibold transition cursor-pointer"
+              >
+                기본 크레 캐릭터 사용
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="profileName" class="block text-xs font-bold text-muted mb-1">도마뱀 이름 *</label>
+                <input
+                  id="profileName"
+                  type="text"
+                  required
+                  placeholder="예: 모찌"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+              <div>
+                <label for="profileSpecies" class="block text-xs font-bold text-muted mb-1">종 (Species)</label>
+                <select
+                  id="profileSpecies"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                >
+                  <option value="크레스티드 게코">크레스티드 게코</option>
+                  <option value="레오파드 게코">레오파드 게코</option>
+                  <option value="비어디드래곤">비어디드래곤</option>
+                  <option value="가고일 게코">가고일 게코</option>
+                  <option value="기타 도마뱀">기타 도마뱀</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="profileMorph" class="block text-xs font-bold text-muted mb-1">모프 / 색상 패턴</label>
+                <input
+                  id="profileMorph"
+                  type="text"
+                  placeholder="예: 릴리화이트, 달마시안"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+              <div>
+                <label for="profileBirthday" class="block text-xs font-bold text-muted mb-1">생일 / 해칭일 *</label>
+                <input
+                  id="profileBirthday"
+                  type="date"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="profileNotes" class="block text-xs font-bold text-muted mb-1">특수 정보 (꼬리 부절 여부, 선호 먹이, 탈피/핸들링 주의사항)</label>
+              <textarea
+                id="profileNotes"
+                rows="3"
+                placeholder="예: 꼬리 부절(프롭), 귀뚜라미보다 파파야 슈퍼푸드 선호, 탈피 전 예민함"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-full bg-gradient-to-r from-[#237A52] via-[#349B6B] to-[#F08A4B] hover:opacity-95 text-white font-extrabold text-sm shadow-pill transition active:scale-[0.99] cursor-pointer"
+            >
+              🦎 도마뱀 정보 저장하기
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Data Backup / Restore Card for Real-World Portability -->
+      <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-extrabold text-ink">📦 내 사육 일지 백업 및 복원</h4>
+          <p class="text-xs text-muted mt-0.5">기기를 바꾸거나 브라우저 캐시를 지우기 전에 모든 도마뱀 기록을 JSON 파일로 안전하게 보관하세요.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            id="exportDataBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-warmSand hover:bg-stone-200/80 text-ink text-xs font-bold transition cursor-pointer"
+          >
+            ⬇️ 백업 내보내기
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-mintSoft hover:bg-emerald-100 text-mintDeep text-xs font-bold cursor-pointer transition">
+            ⬆️ 백업 불러오기
+            <input id="importDataInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: KEEPER COMMUNITY                                   -->
+    <!-- ========================================================= -->
+    <section id="tab-community" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold text-mintDeep bg-mintSoft px-2.5 py-0.5 rounded-full">도마뱀 집사 소통방</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-ink mt-1">우리 아이 사육 팁 & 일상 공유</h2>
+          <p class="text-xs text-muted">급여 노하우, 온·습도 세팅, 탈피 고민을 다른 집사님들과 나누어 보세요.</p>
+        </div>
+        <button
+          id="togglePostFormBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-2xl bg-mintDeep hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0 cursor-pointer"
+        >
+          ✏️ 새 글 쓰기
+        </button>
+      </div>
+
+      <!-- New Post Form (Collapsible) -->
+      <div id="newPostCard" class="hidden bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-700/20 shadow-soft space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-ink">새 게시글 작성</h3>
+          <span id="postAuthorPreview" class="text-xs font-bold text-mintDeep bg-mintSoft px-2.5 py-1 rounded-full">
+            작성자: 집사님
+          </span>
+        </div>
+        <form id="communityPostForm" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="postCategory" class="block text-xs font-bold text-muted mb-1">말머리 카테고리</label>
+              <select id="postCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm font-medium">
+                <option value="질문/상담">🙋 질문/상담</option>
+                <option value="사육일상">🌿 사육일상</option>
+                <option value="먹이/영양팁">🍖 먹이/영양팁</option>
+                <option value="사육장자랑">🏡 사육장자랑</option>
+              </select>
+            </div>
+            <div>
+              <label for="postSpeciesTag" class="block text-xs font-bold text-muted mb-1">도마뱀 종 태그</label>
+              <select id="postSpeciesTag" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm font-medium">
+                <option value="크레스티드 게코">크레스티드 게코</option>
+                <option value="레오파드 게코">레오파드 게코</option>
+                <option value="비어디드래곤">비어디드래곤</option>
+                <option value="가고일 게코">가고일 게코</option>
+                <option value="기타 도마뱀">기타 도마뱀</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="postTitle" class="block text-xs font-bold text-muted mb-1">제목 *</label>
+            <input
+              id="postTitle"
+              type="text"
+              required
+              placeholder="예: 크레 유체 슈퍼푸드 급여 간격 어떻게 맞추시나요?"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+          </div>
+
+          <div>
+            <label for="postContent" class="block text-xs font-bold text-muted mb-1">내용 *</label>
+            <textarea
+              id="postContent"
+              rows="3"
+              required
+              placeholder="집사님들과 나누고 싶은 사육 경험이나 궁금한 점을 적어주세요."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            ></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" id="cancelPostBtn" class="px-4 py-2 rounded-xl bg-warmSand text-ink text-xs font-bold cursor-pointer">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-mintDeep text-white text-xs font-bold shadow-xs cursor-pointer">등록하기</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Species Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2" id="communityFilters">
+        <button data-filter="ALL" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-mintDeep text-white cursor-pointer">전체 보기</button>
+        <button data-filter="크레스티드 게코" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-muted border border-stone-200 hover:text-ink cursor-pointer">크레스티드 게코</button>
+        <button data-filter="레오파드 게코" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-muted border border-stone-200 hover:text-ink cursor-pointer">레오파드 게코</button>
+        <button data-filter="비어디드래곤" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-muted border border-stone-200 hover:text-ink cursor-pointer">비어디드래곤</button>
+        <button data-filter="가고일 게코" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-muted border border-stone-200 hover:text-ink cursor-pointer">가고일 게코</button>
+      </div>
+
+      <!-- Community Posts Feed -->
+      <div id="communityFeed" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Account Sign-Up / Login / Switcher Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-stone-200 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold text-mintDeep bg-mintSoft px-2.5 py-0.5 rounded-full">집사 계정 관리</span>
+          <h3 class="text-lg font-extrabold text-ink mt-1">회원가입 · 로그인 · 계정 전환</h3>
+        </div>
+        <button id="closeAccountModalBtn" type="button" class="w-8 h-8 rounded-xl bg-warmSand hover:bg-stone-200 text-ink font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <!-- Mode Tabs: Login vs Sign Up -->
+      <div class="grid grid-cols-2 gap-1.5 bg-warmSand p-1 rounded-2xl">
+        <button id="authTabLogin" type="button" class="py-2 rounded-xl bg-white text-mintDeep font-extrabold text-xs shadow-2xs cursor-pointer">
+          🔑 로그인 / 계정 선택
+        </button>
+        <button id="authTabSignup" type="button" class="py-2 rounded-xl text-muted font-bold text-xs cursor-pointer">
+          ✨ 새 집사 회원가입
+        </button>
+      </div>
+
+      <!-- Login Panel -->
+      <div id="authLoginPanel" class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-muted mb-2">이 브라우저에 등록된 집사 계정 (원클릭 전환)</p>
+          <div id="savedAccountsList" class="space-y-2 max-h-36 overflow-y-auto"></div>
+        </div>
+
+        <form id="loginForm" class="space-y-3 pt-2 border-t border-stone-100">
+          <div>
+            <label for="loginUsername" class="block text-xs font-bold text-muted mb-1">아이디</label>
+            <input id="loginUsername" type="text" required placeholder="아이디 입력" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-bold text-muted mb-1">비밀번호</label>
+            <input id="loginPassword" type="password" required placeholder="비밀번호 입력" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-2xl bg-mintDeep hover:bg-emerald-800 text-white font-bold text-sm cursor-pointer">
+            로그인하기
+          </button>
+        </form>
+      </div>
+
+      <!-- Sign-Up Panel -->
+      <form id="signupForm" class="hidden space-y-3">
+        <div>
+          <label for="signupUsername" class="block text-xs font-bold text-muted mb-1">새 아이디 *</label>
+          <input id="signupUsername" type="text" required placeholder="예: gecko_lover" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep" />
+        </div>
+        <div>
+          <label for="signupPassword" class="block text-xs font-bold text-muted mb-1">비밀번호 *</label>
+          <input id="signupPassword" type="password" required placeholder="비밀번호 설정" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="signupNickname" class="block text-xs font-bold text-muted mb-1">집사 닉네임 *</label>
+            <input id="signupNickname" type="text" required placeholder="예: 모찌엄마" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep" />
+          </div>
+          <div>
+            <label for="signupContact" class="block text-xs font-bold text-muted mb-1">신분증 표기 연락처/ID</label>
+            <input id="signupContact" type="text" placeholder="예: 010-1234-5678" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-mintDeep" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-mintDeep hover:bg-emerald-800 text-white font-bold text-sm cursor-pointer">
+          🎉 회원가입하고 내 도마뱀방 만들기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200/70 bg-warmSand/50 mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+      <span>🦎 <strong>크레케어 (CreCare)</strong> — 도마뱀 집사 캘린더 & AI 하루 집중케어</span>
+      <span>※ AI 케어 추천은 사육 환경 참고용 가이드이며, 이상 증상 시 파충류 전문 동물병원 진료를 권장합니다.</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. CONSTANTS, SPECIES GUIDELINES & DEFAULT GECKO AVATAR
+      // =========================================================
+      const ACCOUNTS_STORAGE_KEY = 'crecare_accounts_v1';
+      const ACTIVE_ACCOUNT_KEY = 'crecare_active_account_v1';
+      const LEGACY_STATE_KEY = 'crecare_app_state_v2';
+
+      // Species-specific ideal care parameters for AI analysis & quick-fill
+      const SPECIES_STANDARDS = {
+        '크레스티드 게코': {
+          tempMin: 22,
+          tempMax: 26,
+          idealTemp: 24.5,
+          humMin: 55,
+          humMax: 75,
+          idealHum: 65,
+          feedIntervalDays: 2,
+          tip: '야행성 수목형 도마뱀이므로 저녁 시간대 분무로 습도를 65~75%로 올리고 슈퍼푸드와 칼슘 더스팅 귀뚜라미를 번갈아 급여해 주세요.',
+        },
+        '레오파드 게코': {
+          tempMin: 26,
+          tempMax: 32,
+          idealTemp: 29.0,
+          humMin: 35,
+          humMax: 50,
+          idealHum: 42,
+          feedIntervalDays: 2,
+          tip: '건계형 지면성 도마뱀이므로 핫존 바닥 온도를 30~32°C로 유지하고 탈피용 습식 은신처만 촉촉하게 관리해 주세요.',
+        },
+        '비어디드래곤': {
+          tempMin: 28,
+          tempMax: 38,
+          idealTemp: 33.0,
+          humMin: 30,
+          humMax: 45,
+          idealHum: 38,
+          feedIntervalDays: 1,
+          tip: '충분한 UVB 조명과 35~38°C 바스킹 스팟이 필수이며, 신선한 채소와 칼슘 더스팅 충식을 균형 있게 급여해 주세요.',
+        },
+        '가고일 게코': {
+          tempMin: 22,
+          tempMax: 26,
+          idealTemp: 24.5,
+          humMin: 55,
+          humMax: 75,
+          idealHum: 65,
+          feedIntervalDays: 2,
+          tip: '크레스티드 게코와 유사한 환경에서 자라며 튼튼한 코르크 보드 은신처와 충분한 칼슘 보충이 중요합니다.',
+        },
+        '기타 도마뱀': {
+          tempMin: 23,
+          tempMax: 29,
+          idealTemp: 26.0,
+          humMin: 45,
+          humMax: 65,
+          idealHum: 55,
+          feedIntervalDays: 2,
+          tip: '개체 종별 주야간 온도 편차와 습도 사이클을 일정하게 유지하고 배변 및 섭식 반응을 꼼꼼히 관찰해 주세요.',
+        },
+      };
+
+      // Authentic Crested Gecko SVG Data URI for Default Pet ID Photo
+      const DEFAULT_GECKO_AVATAR =
+        'data:image/svg+xml;utf8,' +
+        encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200">
+            <rect width="180" height="200" fill="#E3F2E8"/>
+            <circle cx="90" cy="100" r="68" fill="#FFF8E6"/>
+            <path d="M52 60 L43 52 L55 53 L50 44 L61 48 L60 39 L70 45 L73 36 L81 43" fill="#E48B2C" stroke="#5B3418" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M128 60 L137 52 L125 53 L130 44 L119 48 L120 39 L110 45 L107 36 L99 43" fill="#E48B2C" stroke="#5B3418" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M56 58 C54 40, 126 40, 124 58 C132 72, 130 98, 108 110 C96 116, 84 116, 72 110 C50 98, 48 72, 56 58 Z" fill="#F6B85E" stroke="#5B3418" stroke-width="3"/>
+            <path d="M68 50 C80 45, 100 45, 112 50 L104 88 C95 92, 85 92, 76 88 Z" fill="#FFF0D4"/>
+            <circle cx="62" cy="72" r="12" fill="#D89824" stroke="#5B3418" stroke-width="2.8"/>
+            <ellipse cx="62" cy="72" rx="3" ry="9" fill="#1C1714"/>
+            <circle cx="59.5" cy="68" r="2.4" fill="#FFFFFF"/>
+            <circle cx="118" cy="72" r="12" fill="#D89824" stroke="#5B3418" stroke-width="2.8"/>
+            <ellipse cx="118" cy="72" rx="3" ry="9" fill="#1C1714"/>
+            <circle cx="115.5" cy="68" r="2.4" fill="#FFFFFF"/>
+            <circle cx="84" cy="89" r="1.5" fill="#5B3418"/>
+            <circle cx="96" cy="89" r="1.5" fill="#5B3418"/>
+            <path d="M70 92 Q90 110 110 92 Q105 107 90 107 Q75 107 70 92 Z" fill="#C94A4A" stroke="#5B3418" stroke-width="2.4"/>
+            <path d="M79 101 Q90 96 101 101 Q97 107 90 107 Q83 107 79 101 Z" fill="#FF9AA2"/>
+            <path d="M64 114 C56 135, 62 162, 90 162 C118 162, 124 135, 116 114" fill="#F5B254" stroke="#5B3418" stroke-width="3"/>
+          </svg>
+        `);
+
+      // =========================================================
+      // 2. DATE & HELPER UTILITIES
+      // =========================================================
+      function formatDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatKoreanDate(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return `${y}년 ${m}월 ${d}일`;
+      }
+
+      function daysBetween(dateA, dateB) {
+        const msPerDay = 1000 * 60 * 60 * 24;
+        const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+        const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+        return Math.floor((utcB - utcA) / msPerDay);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const styles =
+          type === 'error'
+            ? 'bg-coralDeep text-white'
+            : type === 'info'
+            ? 'bg-ink text-white'
+            : 'bg-mintDeep text-white';
+
+        toast.className = `${styles} pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition-all duration-300 translate-y-2 opacity-0`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2800);
+      }
+
+      function getLifeStageLabel(birthday) {
+        if (!birthday) return '성장기';
+        const days = Math.max(0, daysBetween(parseDateKey(birthday), new Date()));
+        if (days < 120) return '유체 (Baby)';
+        if (days < 365) return '아성체 (Juvenile)';
+        return '성체 (Adult)';
+      }
+
+      // =========================================================
+      // 3. ACCOUNT & MULTI-GECKO SEED STATE
+      // =========================================================
+      const today = new Date();
+      const todayKey = formatDateKey(today);
+
+      function offsetDateKey(daysAgo) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - daysAgo);
+        return formatDateKey(d);
+      }
+
+      function buildSeedUserData() {
+        return {
+          selectedGeckoId: 'gecko_mochi',
+          geckos: [
+            {
+              id: 'gecko_mochi',
+              name: '모찌',
+              species: '크레스티드 게코',
+              morph: '릴리화이트',
+              birthday: '2025-05-14',
+              specialNotes: '파파야 맛 슈퍼푸드를 가장 좋아하고, 꼬리 끝이 살짝 휘어있어요. 탈피 전 습도 70% 필수!',
+              photo: DEFAULT_GECKO_AVATAR,
+              logs: {
+                [offsetDateKey(10)]: {
+                  fed: true,
+                  foodType: '슈퍼푸드 (파파야/무화과)',
+                  foodAmount: '1.2ml',
+                  feedingResponse: '완식 (잘 먹음)',
+                  temp: '24.2',
+                  humidity: '64',
+                  weight: '33.1',
+                  condition: '정상 배변 확인',
+                  memo: '저녁 분무 후 활발하게 움직임',
+                },
+                [offsetDateKey(7)]: {
+                  fed: true,
+                  foodType: '귀뚜라미 + 칼슘/D3 더스팅',
+                  foodAmount: '귀뚜라미 4마리',
+                  feedingResponse: '완식 (잘 먹음)',
+                  temp: '24.8',
+                  humidity: '62',
+                  weight: '33.5',
+                  condition: '',
+                  memo: '핀셋 반응 아주 좋음',
+                },
+                [offsetDateKey(4)]: {
+                  fed: true,
+                  foodType: '슈퍼푸드 (곤충 단백질 블렌드)',
+                  foodAmount: '1.5ml',
+                  feedingResponse: '완식 (잘 먹음)',
+                  temp: '24.0',
+                  humidity: '58',
+                  weight: '33.9',
+                  condition: '탈피 전조 (하얗게 뜸)',
+                  memo: '몸 색이 뽀얗게 올라와 저녁 분무 추가',
+                },
+                [offsetDateKey(2)]: {
+                  fed: false,
+                  foodType: '슈퍼푸드 (파파야/무화과)',
+                  foodAmount: '',
+                  feedingResponse: '완식 (잘 먹음)',
+                  temp: '23.6',
+                  humidity: '52',
+                  weight: '34.2',
+                  condition: '탈피 완료 (깨끗함)',
+                  memo: '깨끗하게 탈피 완료! 발가락 껍질 잔여 없음',
+                },
+              },
+            },
+            {
+              id: 'gecko_choco',
+              name: '초코',
+              species: '크레스티드 게코',
+              morph: '다크 핀스트라이프 달마시안',
+              birthday: '2024-09-02',
+              specialNotes: '성체 수컷이라 3일 간격으로 급여 중. 핸들링 시 점프를 잘하니 낮은 곳에서 케어하기!',
+              photo: DEFAULT_GECKO_AVATAR,
+              logs: {
+                [offsetDateKey(6)]: {
+                  fed: true,
+                  foodType: '슈퍼푸드 (곤충 단백질 블렌드)',
+                  foodAmount: '2.0ml',
+                  feedingResponse: '완식 (잘 먹음)',
+                  temp: '24.5',
+                  humidity: '66',
+                  weight: '43.8',
+                  condition: '',
+                  memo: '밥그릇 깨끗이 비움',
+                },
+                [offsetDateKey(3)]: {
+                  fed: true,
+                  foodType: '귀뚜라미 + 칼슘/D3 더스팅',
+                  foodAmount: '중귀뚜라미 5마리',
+                  feedingResponse: '완식 (잘 먹음)',
+                  temp: '24.7',
+                  humidity: '68',
+                  weight: '44.3',
+                  condition: '정상 배변 확인',
+                  memo: '사냥 반응 최고조',
+                },
+              },
+            },
+          ],
+          posts: [
+            {
+              id: 'post_1',
+              author: '모찌집사',
+              species: '크레스티드 게코',
+              category: '먹이/영양팁',
+              title: '입 짧은 크레 슈퍼푸드 기호성 높이는 소소한 팁!',
+              content:
+                '파파야 맛 단독으로 줄 때보다 곤충 단백질 슈퍼푸드를 7:3 비율로 섞어서 걸쭉하게 개어주니 훨씬 잘 핥아먹네요. 온도는 미지근한 정수물로 맞춰주는 게 포인트예요.',
+              likes: 14,
+              likedByMe: false,
+              createdAt: '2시간 전',
+              comments: [
+                { author: '레오맘', text: '오 7:3 비율 저도 오늘 저녁 급여 때 바로 해봐야겠어요!' },
+                { author: '릴리화이트집사', text: '물 농도 너무 묽으면 안 먹던데 요거트 농도가 딱이죠ㅎㅎ' },
+              ],
+            },
+            {
+              id: 'post_2',
+              author: '사막별',
+              species: '레오파드 게코',
+              category: '질문/상담',
+              title: '탈피 직전에 습식 은신처 습도 어느 정도로 유지하시나요?',
+              content:
+                '하얗게 탈피 전조가 왔는데 에코어스랑 키친타월 중 어떤 바닥재를 습식 은신처에 넣어주는 게 발가락 탈피 부절 예방에 더 좋았는지 궁금합니다!',
+              likes: 9,
+              likedByMe: false,
+              createdAt: '5시간 전',
+              comments: [
+                { author: '도마뱀박사', text: '초보 집사님이면 위생 관리 쉬운 촉촉한 키친타월 추천드려요!' },
+              ],
+            },
+            {
+              id: 'post_3',
+              author: '햇살비어디',
+              species: '비어디드래곤',
+              category: '사육일상',
+              title: '오늘 일광욕 제대로 즐기는 우리 집 먹보 근황 ☀️',
+              content:
+                '바스킹 스팟 36도 딱 맞춰주니 배 빵빵하게 펴고 찜질하네요. 청경채랑 귀뚜라미 칼슘 더스팅해서 완식했습니다!',
+              likes: 19,
+              likedByMe: false,
+              createdAt: '어제',
+              comments: [],
+            },
+          ],
+        };
+      }
+
+      // Account Database stored in localStorage
+      let accountsDb = loadAccountsDb();
+      let activeUsername = localStorage.getItem(ACTIVE_ACCOUNT_KEY) || 'cre_keeper';
+      if (!accountsDb[activeUsername]) {
+        activeUsername = Object.keys(accountsDb)[0];
+      }
+
+      // Active session state reference pointing to current account's data
+      let state = accountsDb[activeUsername].data;
+
+      // UI-only transient state
+      let viewYear = today.getFullYear();
+      let viewMonth = today.getMonth();
+      let selectedDateKey = todayKey;
+      let activeCommunityFilter = 'ALL';
+
+      function loadAccountsDb() {
+        try {
+          const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+              return parsed;
+            }
+          }
+
+          // Migrate legacy single-user state if present
+          const legacyRaw = localStorage.getItem(LEGACY_STATE_KEY);
+          let seedData = buildSeedUserData();
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && Array.isArray(legacy.geckos) && legacy.geckos.length > 0) {
+              seedData = legacy;
+            }
+          }
+
+          const initialDb = {
+            cre_keeper: {
+              username: 'cre_keeper',
+              password: '1234',
+              nickname: '크레집사',
+              contact: '010-2026-0514',
+              data: seedData,
+            },
+          };
+          localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(initialDb));
+          localStorage.setItem(ACTIVE_ACCOUNT_KEY, 'cre_keeper');
+          return initialDb;
+        } catch (err) {
+          console.error('계정 데이터 로드 오류:', err);
+          return {
+            cre_keeper: {
+              username: 'cre_keeper',
+              password: '1234',
+              nickname: '크레집사',
+              contact: '010-2026-0514',
+              data: buildSeedUserData(),
+            },
+          };
+        }
+      }
+
+      function saveState() {
+        try {
+          accountsDb[activeUsername].data = state;
+          localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accountsDb));
+          localStorage.setItem(ACTIVE_ACCOUNT_KEY, activeUsername);
+        } catch (err) {
+          console.error('저장 오류:', err);
+          showToast('저장 공간이 부족해 일부 데이터가 저장되지 않았습니다.', 'error');
+        }
+      }
+
+      function getCurrentAccount() {
+        return accountsDb[activeUsername];
+      }
+
+      function getCurrentGecko() {
+        if (!state.geckos || state.geckos.length === 0) {
+          const fallback = {
+            id: 'gecko_' + Date.now(),
+            name: '새 도마뱀',
+            species: '크레스티드 게코',
+            morph: '노멀',
+            birthday: todayKey,
+            specialNotes: '',
+            photo: DEFAULT_GECKO_AVATAR,
+            logs: {},
+          };
+          state.geckos = [fallback];
+          state.selectedGeckoId = fallback.id;
+        }
+        let found = state.geckos.find((g) => g.id === state.selectedGeckoId);
+        if (!found) {
+          found = state.geckos[0];
+          state.selectedGeckoId = found.id;
+        }
+        return found;
+      }
+
+      // =========================================================
+      // 4. HEADER ACCOUNT BAR & MULTI-GECKO SWITCHER
+      // =========================================================
+      function renderAccountHeader() {
+        const acc = getCurrentAccount();
+        document.getElementById('headerAccountNickname').textContent = acc.nickname;
+        document.getElementById('headerAccountHandle').textContent = `@${acc.username}`;
+        document.getElementById('postAuthorPreview').textContent = `작성자: ${acc.nickname}`;
+      }
+
+      function renderGeckoSwitcher() {
+        const current = getCurrentGecko();
+        const listEl = document.getElementById('geckoSwitcherList');
+
+        listEl.innerHTML = state.geckos
+          .map((g) => {
+            const isSelected = g.id === current.id;
+            return `
+              <button
+                type="button"
+                data-gecko-id="${g.id}"
+                class="gecko-switch-pill shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl text-xs font-bold border transition cursor-pointer ${
+                  isSelected
+                    ? 'bg-mintDeep text-white border-mintDeep shadow-2xs'
+                    : 'bg-cream hover:bg-warmSand text-ink border-stone-200'
+                }"
+              >
+                <img
+                  src="${g.photo || DEFAULT_GECKO_AVATAR}"
+                  alt="${escapeHtml(g.name)}"
+                  class="w-5 h-5 rounded-full object-cover border border-white/60 bg-white"
+                />
+                <span>${escapeHtml(g.name)}</span>
+                <span class="text-[10px] opacity-80 hidden sm:inline">(${escapeHtml(g.species.split(' ')[0])})</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        listEl.querySelectorAll('.gecko-switch-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedGeckoId = btn.dataset.geckoId;
+            saveState();
+            renderAll();
+            const switched = getCurrentGecko();
+            showToast(`🦎 '${switched.name}' 케어 화면으로 전환했어요!`);
+          });
+        });
+      }
+
+      function addNewGecko() {
+        const idx = state.geckos.length + 1;
+        const newGecko = {
+          id: 'gecko_' + Date.now(),
+          name: `도마뱀 ${idx}호`,
+          species: '크레스티드 게코',
+          morph: '',
+          birthday: todayKey,
+          specialNotes: '',
+          photo: DEFAULT_GECKO_AVATAR,
+          logs: {},
+        };
+        state.geckos.push(newGecko);
+        state.selectedGeckoId = newGecko.id;
+        saveState();
+        switchTab('profile');
+        renderAll();
+        showToast('🦎 새 도마뱀이 추가되었어요! 신분증 정보를 입력해 주세요.');
+      }
+
+      // =========================================================
+      // 5. TAB NAVIGATION
+      // =========================================================
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function switchTab(tabName) {
+        tabButtons.forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle('bg-white', isActive);
+          btn.classList.toggle('text-mintDeep', isActive);
+          btn.classList.toggle('font-bold', isActive);
+          btn.classList.toggle('shadow-2xs', isActive);
+          btn.classList.toggle('text-muted', !isActive);
+          btn.classList.toggle('font-semibold', !isActive);
+        });
+
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // =========================================================
+      // 6. MY PROFILE & NOVELTY PET ID CARD
+      // =========================================================
+      function renderProfile() {
+        const g = getCurrentGecko();
+        if (!g) return;
+        const acc = getCurrentAccount();
+
+        document.getElementById('geckoCountLabel').textContent = String(state.geckos.length);
+
+        // Roster Grid
+        const rosterGrid = document.getElementById('myGeckoRosterGrid');
+        rosterGrid.innerHTML = state.geckos
+          .map((item) => {
+            const active = item.id === g.id;
+            const days = item.birthday ? Math.max(0, daysBetween(parseDateKey(item.birthday), new Date())) : 0;
+            const logCount = Object.keys(item.logs || {}).length;
+
+            return `
+              <div
+                data-roster-id="${item.id}"
+                class="p-3.5 rounded-2xl border transition cursor-pointer flex items-center gap-3 ${
+                  active
+                    ? 'bg-mintSoft/80 border-mintDeep ring-2 ring-emerald-700/20'
+                    : 'bg-cream hover:bg-warmSand border-stone-200/80'
+                }"
+              >
+                <img
+                  src="${item.photo || DEFAULT_GECKO_AVATAR}"
+                  alt="${escapeHtml(item.name)}"
+                  class="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-2xs shrink-0 bg-white"
+                />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-sm font-extrabold text-ink truncate">${escapeHtml(item.name)}</p>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-mintDeep border border-emerald-800/15">D+${days}</span>
+                  </div>
+                  <p class="text-xs text-muted truncate mt-0.5">${escapeHtml(item.species)}${item.morph ? ' · ' + escapeHtml(item.morph) : ''}</p>
+                  <p class="text-[11px] font-semibold text-mintDeep mt-1">기록 ${logCount}건</p>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        rosterGrid.querySelectorAll('[data-roster-id]').forEach((card) => {
+          card.addEventListener('click', () => {
+            state.selectedGeckoId = card.dataset.rosterId;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Novelty Pet ID / Driver-License Style Digital Reptile ID Card
+        const imgEl = document.getElementById('profilePreviewImg');
+        if (imgEl) {
+          imgEl.src = g.photo || DEFAULT_GECKO_AVATAR;
+          imgEl.onerror = () => {
+            imgEl.src = DEFAULT_GECKO_AVATAR;
+          };
+        }
+
+        const geckoIdx = Math.max(0, state.geckos.findIndex((item) => item.id === g.id)) + 1;
+        const birthYear = g.birthday ? g.birthday.slice(0, 4) : '2026';
+        document.getElementById('idCardNoBadge').textContent = `NO. CRC-${birthYear}-${String(geckoIdx).padStart(3, '0')}`;
+        document.getElementById('idCardName').textContent = g.name || '이름 미입력';
+        document.getElementById('profileFormHeading').textContent = `${g.name || '도마뱀'} 정보 수정`;
+        document.getElementById('idCardSpeciesType').textContent = g.species || '크레스티드 게코';
+        document.getElementById('idCardMorph').textContent = g.morph || '노멀';
+        document.getElementById('idCardBirthday').textContent = g.birthday || '미입력';
+
+        // Latest weight on ID card
+        const weightEntries = Object.entries(g.logs || {})
+          .filter(([, l]) => l && l.weight !== '' && l.weight != null && !Number.isNaN(Number(l.weight)))
+          .sort((a, b) => b[0].localeCompare(a[0]));
+        document.getElementById('idCardWeight').textContent =
+          weightEntries.length > 0 ? `${Number(weightEntries[0][1].weight).toFixed(1)} g` : '기록 전';
+
+        document.getElementById('idCardNotes').textContent = g.specialNotes || '등록된 특수 정보가 없습니다.';
+        document.getElementById('idCardStageBadge').textContent = getLifeStageLabel(g.birthday);
+        document.getElementById('idCardKeeperSig').textContent = `${acc.nickname} · ${g.name}집사`;
+        document.getElementById('idCardKeeperContact').textContent = acc.contact || `@${acc.username}`;
+
+        if (g.birthday) {
+          const days = Math.max(0, daysBetween(parseDateKey(g.birthday), new Date()));
+          document.getElementById('idCardDday').textContent = `D+${days}일`;
+        } else {
+          document.getElementById('idCardDday').textContent = 'D-Day';
+        }
+
+        // Populate Form
+        document.getElementById('profileName').value = g.name || '';
+        document.getElementById('profileSpecies').value = g.species || '크레스티드 게코';
+        document.getElementById('profileMorph').value = g.morph || '';
+        document.getElementById('profileBirthday').value = g.birthday || '';
+        document.getElementById('profileNotes').value = g.specialNotes || '';
+      }
+
+      // Compute sorted log entries for current gecko
+      function getSortedLogs(gecko) {
+        return Object.entries(gecko.logs || {})
+          .map(([date, log]) => ({ date, ...log }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      // =========================================================
+      // 7. WEIGHT GROWTH CHART (SVG)
+      // =========================================================
+      function renderWeightChart() {
+        const g = getCurrentGecko();
+        const box = document.getElementById('weightChartBox');
+        const summaryEl = document.getElementById('weightTrendSummary');
+        const badgeEl = document.getElementById('weightDeltaBadge');
+
+        const weightLogs = getSortedLogs(g)
+          .filter((l) => l.weight !== '' && l.weight != null && !Number.isNaN(Number(l.weight)))
+          .slice(-8);
+
+        if (weightLogs.length === 0) {
+          summaryEl.textContent = `${g.name}의 몸무게 기록이 아직 없어요.`;
+          badgeEl.textContent = '기록 대기';
+          badgeEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-warmSand text-muted';
+          box.innerHTML = `<p class="text-xs text-muted">오른쪽 기록 칸에서 몸무게(g)를 입력하면 성장 곡선이 그려집니다.</p>`;
+          return;
+        }
+
+        const firstW = Number(weightLogs[0].weight);
+        const lastW = Number(weightLogs[weightLogs.length - 1].weight);
+        const diff = Number((lastW - firstW).toFixed(1));
+
+        summaryEl.textContent = `${g.name} 최근 ${weightLogs.length}회 측정 (최신 ${lastW.toFixed(1)}g)`;
+        if (weightLogs.length >= 2) {
+          const sign = diff > 0 ? '+' : '';
+          badgeEl.textContent = `${sign}${diff}g 변화`;
+          badgeEl.className =
+            diff >= 0
+              ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-mintSoft text-mintDeep'
+              : 'text-xs font-bold px-2.5 py-1 rounded-full bg-coralSoft text-coralDeep';
+        } else {
+          badgeEl.textContent = `${lastW.toFixed(1)}g`;
+          badgeEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-mintSoft text-mintDeep';
+        }
+
+        const width = 420;
+        const height = 104;
+        const padX = 28;
+        const padY = 20;
+        const weights = weightLogs.map((w) => Number(w.weight));
+        const minW = Math.min(...weights);
+        const maxW = Math.max(...weights);
+        const span = Math.max(0.5, maxW - minW);
+
+        const points = weightLogs.map((item, i) => {
+          const x =
+            weightLogs.length === 1
+              ? width / 2
+              : padX + (i / (weightLogs.length - 1)) * (width - padX * 2);
+          const y = height - padY - ((Number(item.weight) - minW) / span) * (height - padY * 2);
+          return { x, y, weight: Number(item.weight).toFixed(1), label: item.date.slice(5) };
+        });
+
+        const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(' ');
+
+        box.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+            <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="#E5E7EB" stroke-dasharray="3 3" />
+            ${
+              points.length > 1
+                ? `<polyline fill="none" stroke="#2A6F4E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />`
+                : ''
+            }
+            ${points
+              .map(
+                (p) => `
+              <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#F4B840" stroke="#2A6F4E" stroke-width="2" />
+              <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#242925">${p.weight}g</text>
+              <text x="${p.x}" y="${height - 4}" text-anchor="middle" font-size="9" fill="#656E67">${p.label}</text>
+            `
+              )
+              .join('')}
+          </svg>
+        `;
+      }
+
+      // =========================================================
+      // 8. AI DAILY FOCUSED CARE ENGINE
+      // =========================================================
+      function renderAiCareCard() {
+        const g = getCurrentGecko();
+        const std = SPECIES_STANDARDS[g.species] || SPECIES_STANDARDS['기타 도마뱀'];
+        const logs = getSortedLogs(g);
+        const now = new Date();
+
+        document.getElementById('heroGeckoBadge').textContent = `${g.name} · ${g.species}`;
+
+        const fedLogs = logs.filter((l) => l.fed);
+        const latestFed = fedLogs.length > 0 ? fedLogs[fedLogs.length - 1] : null;
+        const latestEnv = [...logs].reverse().find((l) => l.temp || l.humidity);
+        const latestWeightLog = [...logs].reverse().find((l) => l.weight);
+
+        let daysSinceFed = null;
+        if (latestFed) {
+          daysSinceFed = Math.max(0, daysBetween(parseDateKey(latestFed.date), now));
+          document.getElementById('statLastFed').textContent =
+            daysSinceFed === 0 ? '오늘 급여 완료' : `${daysSinceFed}일 전 (${latestFed.foodAmount || '급여'})`;
+        } else {
+          document.getElementById('statLastFed').textContent = '기록 없음';
+        }
+
+        if (latestEnv) {
+          const tText = latestEnv.temp ? `${latestEnv.temp}°C` : '-';
+          const hText = latestEnv.humidity ? `${latestEnv.humidity}%` : '-';
+          document.getElementById('statTempHum').textContent = `${tText} / ${hText}`;
+        } else {
+          document.getElementById('statTempHum').textContent = '미입력';
+        }
+
+        document.getElementById('statWeight').textContent = latestWeightLog ? `${latestWeightLog.weight}g` : '미입력';
+
+        // Build Species-Specific AI Recommendation
+        const issues = [];
+        let moodBadge = '컨디션 양호';
+        let score = 95;
+
+        if (daysSinceFed === null) {
+          issues.push(`${g.name}의 첫 급여 기록을 남겨주시면 맞춤 급여 주기를 계산해 드려요.`);
+          score -= 10;
+        } else if (daysSinceFed >= std.feedIntervalDays + 1) {
+          issues.push(
+            `마지막 급여(${latestFed.foodType}) 후 ${daysSinceFed}일이 지났어요! 오늘 저녁에는 신선한 먹이를 급여해 주세요.`
+          );
+          moodBadge = '오늘 밥 주는 날!';
+          score -= 12;
+        } else if (daysSinceFed === 0) {
+          issues.push(`오늘 이미 급여(${latestFed.foodAmount || latestFed.foodType})를 마쳤어요! 소화될 수 있도록 핸들링은 잠시 쉬어주세요.`);
+          moodBadge = '배부른 휴식 중';
+        }
+
+        if (latestEnv && latestEnv.humidity) {
+          const hum = Number(latestEnv.humidity);
+          if (hum < std.humMin) {
+            issues.push(
+              `최근 습도가 ${hum}%로 ${g.species} 권장 범위(${std.humMin}~${std.humMax}%)보다 낮아요. 분무 횟수를 늘려 탈피 불량을 예방해 주세요.`
+            );
+            moodBadge = '수분·습도 집중케어';
+            score -= 10;
+          } else if (hum > std.humMax + 10) {
+            issues.push(`최근 습도가 ${hum}%로 다소 높아요. 사육장 환기구를 점검해 곰팡이와 호흡기 질환을 예방해 주세요.`);
+            moodBadge = '환기 집중케어';
+            score -= 8;
+          }
+        }
+
+        if (latestEnv && latestEnv.temp) {
+          const temp = Number(latestEnv.temp);
+          if (temp < std.tempMin) {
+            issues.push(`최근 온도가 ${temp}°C로 낮아 소화력이 떨어질 수 있어요. 적정 온도(${std.tempMin}~${std.tempMax}°C)를 맞춰주세요.`);
+            moodBadge = '보온 집중케어';
+            score -= 10;
+          } else if (temp > std.tempMax) {
+            issues.push(`최근 온도가 ${temp}°C로 높아요! 직사광선과 열원을 조절해 온열 스트레스를 막아주세요.`);
+            moodBadge = '쿨링 집중케어';
+            score -= 12;
+          }
+        }
+
+        // Check shed/poop condition from most recent log
+        const latestLog = logs.length > 0 ? logs[logs.length - 1] : null;
+        if (latestLog && latestLog.condition && latestLog.condition.includes('잔여')) {
+          issues.push(`탈피 껍질 잔여 체크가 있어요! 미지근한 물로 10분간 온욕 후 면봉으로 발가락 끝을 부드럽게 도와주세요.`);
+          moodBadge = '탈피 보조 케어';
+          score -= 10;
+        }
+
+        const oneLinerEl = document.getElementById('aiOneLiner');
+        const detailEl = document.getElementById('aiDetailAdvice');
+
+        if (issues.length > 0) {
+          oneLinerEl.textContent = issues[0];
+          detailEl.textContent =
+            issues.length > 1
+              ? `추가 체크포인트: ${issues.slice(1).join(' ')} (${std.tip})`
+              : `${g.name}(${g.species}) 케어 팁: ${std.tip}`;
+        } else {
+          oneLinerEl.textContent = `${g.name}의 온·습도와 급여 리듬이 아주 안정적이에요! 오늘도 변함없이 사랑으로 지켜봐 주세요.`;
+          detailEl.textContent = `${g.species} 맞춤 가이드: ${std.tip}`;
+        }
+
+        document.getElementById('mascotMoodBadge').textContent = moodBadge;
+        document.getElementById('statCareScore').textContent = `${Math.max(60, score)}점`;
+      }
+
+      // =========================================================
+      // 9. CALENDAR & DAILY LOG FORM
+      // =========================================================
+      function renderCalendar() {
+        const g = getCurrentGecko();
+        const titleEl = document.getElementById('calendarMonthTitle');
+        const gridEl = document.getElementById('calendarGrid');
+
+        titleEl.textContent = `${viewYear}년 ${viewMonth + 1}월`;
+
+        const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        let cellsHtml = '';
+
+        for (let i = 0; i < firstDayOfMonth; i++) {
+          cellsHtml += `<div class="h-16 sm:h-20 rounded-2xl bg-stone-50/60"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateKey = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const log = (g.logs || {})[dateKey];
+          const isSelected = dateKey === selectedDateKey;
+          const isToday = dateKey === todayKey;
+
+          const baseStyle = isSelected
+            ? 'bg-mintSoft border-2 border-mintDeep shadow-2xs'
+            : 'bg-cream/80 hover:bg-warmSand border border-stone-200/70';
+
+          const badges = [];
+          if (log?.fed) {
+            badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-coralSoft text-coralDeep text-[10px] font-bold truncate max-w-full">🍖 ${escapeHtml(log.foodAmount || '급여')}</span>`);
+          }
+          if (log?.temp || log?.humidity) {
+            badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-semibold truncate max-w-full">💧 ${log.temp ? log.temp + '°' : ''}${log.humidity ? ' ' + log.humidity + '%' : ''}</span>`);
+          }
+          if (log?.weight) {
+            badges.push(`<span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-emerald-100 text-mintDeep text-[10px] font-semibold">⚖️ ${log.weight}g</span>`);
+          }
+
+          cellsHtml += `
+            <button
+              type="button"
+              data-date="${dateKey}"
+              class="cal-day-btn h-16 sm:h-20 p-1.5 rounded-2xl flex flex-col justify-between items-start text-left transition cursor-pointer overflow-hidden ${baseStyle}"
+            >
+              <div class="w-full flex items-center justify-between">
+                <span class="text-xs font-extrabold ${isToday ? 'px-1.5 py-0.2 rounded-full bg-mintDeep text-white' : 'text-ink'}">${day}</span>
+                ${log?.condition ? '<span class="w-2 h-2 rounded-full bg-amber-400" title="탈피/배변 기록"></span>' : ''}
+              </div>
+              <div class="w-full flex flex-col gap-0.5 overflow-hidden">
+                ${badges.slice(0, 2).join('')}
+              </div>
+            </button>
+          `;
+        }
+
+        gridEl.innerHTML = cellsHtml;
+
+        gridEl.querySelectorAll('.cal-day-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedDateKey = btn.dataset.date;
+            renderCalendar();
+            populateLogForm(selectedDateKey);
+          });
+        });
+      }
+
+      function populateLogForm(dateKey) {
+        const g = getCurrentGecko();
+        document.getElementById('selectedDateLabel').textContent = `${formatKoreanDate(dateKey)} (${g.name})`;
+        const log = (g.logs || {})[dateKey];
+        const deleteBtn = document.getElementById('deleteLogBtn');
+
+        if (log) {
+          document.getElementById('logFed').checked = Boolean(log.fed);
+          document.getElementById('logFoodType').value = log.foodType || '슈퍼푸드 (파파야/무화과)';
+          document.getElementById('logFoodAmount').value = log.foodAmount || '';
+          document.getElementById('logFeedingResponse').value = log.feedingResponse || '완식 (잘 먹음)';
+          document.getElementById('logTemp').value = log.temp || '';
+          document.getElementById('logHumidity').value = log.humidity || '';
+          document.getElementById('logWeight').value = log.weight || '';
+          document.getElementById('logCondition').value = log.condition || '';
+          document.getElementById('logMemo').value = log.memo || '';
+          deleteBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('logFed').checked = false;
+          document.getElementById('logFoodType').value = '슈퍼푸드 (파파야/무화과)';
+          document.getElementById('logFoodAmount').value = '';
+          document.getElementById('logFeedingResponse').value = '완식 (잘 먹음)';
+          document.getElementById('logTemp').value = '';
+          document.getElementById('logHumidity').value = '';
+          document.getElementById('logWeight').value = '';
+          document.getElementById('logCondition').value = '';
+          document.getElementById('logMemo').value = '';
+          deleteBtn.classList.add('hidden');
+        }
+        toggleFeedingFields();
+      }
+
+      function toggleFeedingFields() {
+        const isFed = document.getElementById('logFed').checked;
+        const details = document.getElementById('feedingDetails');
+        details.classList.toggle('opacity-50', !isFed);
+      }
+
+      document.getElementById('logFed').addEventListener('change', toggleFeedingFields);
+
+      // Quick-fill species ideal temperature & humidity
+      document.getElementById('quickIdealEnvBtn').addEventListener('click', () => {
+        const g = getCurrentGecko();
+        const std = SPECIES_STANDARDS[g.species] || SPECIES_STANDARDS['기타 도마뱀'];
+        document.getElementById('logTemp').value = std.idealTemp;
+        document.getElementById('logHumidity').value = std.idealHum;
+        showToast(`⚡ ${g.species} 권장 온·습도(${std.idealTemp}°C / ${std.idealHum}%)를 채웠어요!`);
+      });
+
+      document.getElementById('careLogForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const g = getCurrentGecko();
+        const fed = document.getElementById('logFed').checked;
+        const foodType = document.getElementById('logFoodType').value;
+        const foodAmount = document.getElementById('logFoodAmount').value.trim();
+        const feedingResponse = document.getElementById('logFeedingResponse').value;
+        const temp = document.getElementById('logTemp').value.trim();
+        const humidity = document.getElementById('logHumidity').value.trim();
+        const weight = document.getElementById('logWeight').value.trim();
+        const condition = document.getElementById('logCondition').value;
+        const memo = document.getElementById('logMemo').value.trim();
+
+        if (!fed && !temp && !humidity && !weight && !condition && !memo) {
+          showToast('밥 준 날, 온·습도, 몸무게 중 하나 이상 입력해 주세요!', 'error');
+          return;
+        }
+
+        if (!g.logs) g.logs = {};
+        g.logs[selectedDateKey] = {
+          fed,
+          foodType,
+          foodAmount,
+          feedingResponse,
+          temp,
+          humidity,
+          weight,
+          condition,
+          memo,
+        };
+
+        saveState();
+        renderAll();
+        showToast(`✨ ${g.name}의 ${formatKoreanDate(selectedDateKey)} 케어 기록을 저장했어요!`);
+      });
+
+      document.getElementById('deleteLogBtn').addEventListener('click', () => {
+        const g = getCurrentGecko();
+        if (g.logs && g.logs[selectedDateKey]) {
+          delete g.logs[selectedDateKey];
+          saveState();
+          renderAll();
+          showToast('선택한 날짜의 기록이 삭제되었습니다.', 'info');
+        }
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        const now = new Date();
+        viewYear = now.getFullYear();
+        viewMonth = now.getMonth();
+        selectedDateKey = formatDateKey(now);
+        renderCalendar();
+        populateLogForm(selectedDateKey);
+      });
+
+      document.getElementById('refreshAiBtn').addEventListener('click', () => {
+        renderAiCareCard();
+        showToast('✨ 최신 사육 기록을 바탕으로 AI 집중케어를 재분석했어요!');
+      });
+
+      // =========================================================
+      // 10. PROFILE FORM, PHOTO UPLOAD, MULTI-GECKO & JSON BACKUP
+      // =========================================================
+      document.getElementById('quickAddGeckoBtn').addEventListener('click', addNewGecko);
+      document.getElementById('myTabAddGeckoBtn').addEventListener('click', addNewGecko);
+
+      document.getElementById('deleteCurrentGeckoBtn').addEventListener('click', () => {
+        if (state.geckos.length <= 1) {
+          showToast('최소 1마리의 도마뱀 프로필은 유지되어야 해요!', 'error');
+          return;
+        }
+        const g = getCurrentGecko();
+        state.geckos = state.geckos.filter((item) => item.id !== g.id);
+        state.selectedGeckoId = state.geckos[0].id;
+        saveState();
+        renderAll();
+        showToast(`'${g.name}' 개체 프로필이 삭제되었습니다.`, 'info');
+      });
+
+      document.getElementById('profilePhotoInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 320;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxDim) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else if (h >= w && h > maxDim) {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const g = getCurrentGecko();
+            g.photo = canvas.toDataURL('image/jpeg', 0.85);
+            saveState();
+            renderAll();
+            showToast('📷 도마뱀 신분증 사진이 업데이트되었어요!');
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('useDefaultAvatarBtn').addEventListener('click', () => {
+        const g = getCurrentGecko();
+        g.photo = DEFAULT_GECKO_AVATAR;
+        saveState();
+        renderAll();
+        showToast('🦎 귀여운 기본 크레 캐릭터로 변경했어요!');
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const g = getCurrentGecko();
+        g.name = document.getElementById('profileName').value.trim() || '모찌';
+        g.species = document.getElementById('profileSpecies').value;
+        g.morph = document.getElementById('profileMorph').value.trim();
+        g.birthday = document.getElementById('profileBirthday').value;
+        g.specialNotes = document.getElementById('profileNotes').value.trim();
+
+        saveState();
+        renderAll();
+        showToast(`🪪 '${g.name}' 디지털 신분증 정보가 저장되었어요!`);
+      });
+
+      // Export JSON Backup
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const acc = getCurrentAccount();
+        const payload = {
+          account: {
+            username: acc.username,
+            nickname: acc.nickname,
+            contact: acc.contact,
+          },
+          data: state,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `crecare_${acc.username}_backup_${todayKey}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('⬇️ 사육 일지 백업 파일(JSON)을 다운로드했어요!');
+      });
+
+      // Import JSON Backup
+      document.getElementById('importDataInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            const targetData = imported?.data ? imported.data : imported;
+            if (!targetData || !Array.isArray(targetData.geckos) || targetData.geckos.length === 0) {
+              showToast('올바른 크레케어 백업 파일이 아닙니다.', 'error');
+              return;
+            }
+            state = targetData;
+            saveState();
+            renderAll();
+            showToast('⬆️ 백업 데이터를 성공적으로 복원했어요!');
+          } catch (err) {
+            showToast('백업 파일을 읽는 중 오류가 발생했습니다.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // =========================================================
+      // 11. ACCOUNT SIGN-UP / LOGIN / SWITCHING MODAL
+      // =========================================================
+      const accountModal = document.getElementById('accountModal');
+      const authLoginPanel = document.getElementById('authLoginPanel');
+      const signupForm = document.getElementById('signupForm');
+      const authTabLogin = document.getElementById('authTabLogin');
+      const authTabSignup = document.getElementById('authTabSignup');
+
+      function setAuthModalMode(mode) {
+        const isLogin = mode === 'login';
+        authLoginPanel.classList.toggle('hidden', !isLogin);
+        signupForm.classList.toggle('hidden', isLogin);
+
+        authTabLogin.className = isLogin
+          ? 'py-2 rounded-xl bg-white text-mintDeep font-extrabold text-xs shadow-2xs cursor-pointer'
+          : 'py-2 rounded-xl text-muted font-bold text-xs cursor-pointer';
+        authTabSignup.className = !isLogin
+          ? 'py-2 rounded-xl bg-white text-mintDeep font-extrabold text-xs shadow-2xs cursor-pointer'
+          : 'py-2 rounded-xl text-muted font-bold text-xs cursor-pointer';
+      }
+
+      function renderSavedAccountsList() {
+        const listEl = document.getElementById('savedAccountsList');
+        const accounts = Object.values(accountsDb);
+
+        listEl.innerHTML = accounts
+          .map((acc) => {
+            const isCurrent = acc.username === activeUsername;
+            const geckoCount = acc.data?.geckos?.length || 0;
+            return `
+              <div class="flex items-center justify-between p-2.5 rounded-2xl border ${
+                isCurrent ? 'bg-mintSoft/80 border-mintDeep' : 'bg-cream border-stone-200'
+              }">
+                <div>
+                  <p class="text-xs font-extrabold text-ink">${escapeHtml(acc.nickname)} <span class="font-normal text-muted">@${escapeHtml(acc.username)}</span></p>
+                  <p class="text-[11px] text-muted">등록 도마뱀 ${geckoCount}마리</p>
+                </div>
+                ${
+                  isCurrent
+                    ? '<span class="text-[11px] font-extrabold text-mintDeep px-2.5 py-1 rounded-xl bg-white">현재 로그인</span>'
+                    : `<button type="button" data-switch-user="${escapeHtml(acc.username)}" class="switch-account-btn px-3 py-1.5 rounded-xl bg-mintDeep text-white text-xs font-bold cursor-pointer">전환</button>`
+                }
+              </div>
+            `;
+          })
+          .join('');
+
+        listEl.querySelectorAll('.switch-account-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetUser = btn.dataset.switchUser;
+            if (accountsDb[targetUser]) {
+              activeUsername = targetUser;
+              state = accountsDb[activeUsername].data;
+              saveState();
+              renderAll();
+              accountModal.classList.add('hidden');
+              showToast(`👋 '${accountsDb[activeUsername].nickname}' 집사님 계정으로 로그인했어요!`);
+            }
+          });
+        });
+      }
+
+      document.getElementById('openAccountModalBtn').addEventListener('click', () => {
+        renderSavedAccountsList();
+        setAuthModalMode('login');
+        accountModal.classList.remove('hidden');
+      });
+
+      document.getElementById('closeAccountModalBtn').addEventListener('click', () => {
+        accountModal.classList.add('hidden');
+      });
+
+      authTabLogin.addEventListener('click', () => setAuthModalMode('login'));
+      authTabSignup.addEventListener('click', () => setAuthModalMode('signup'));
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        const target = accountsDb[username];
+
+        if (!target || target.password !== password) {
+          showToast('아이디 또는 비밀번호가 일치하지 않습니다.', 'error');
+          return;
+        }
+
+        activeUsername = username;
+        state = accountsDb[activeUsername].data;
+        saveState();
+        renderAll();
+        accountModal.classList.add('hidden');
+        document.getElementById('loginForm').reset();
+        showToast(`👋 '${target.nickname}' 집사님 환영합니다!`);
+      });
+
+      signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('signupUsername').value.trim();
+        const password = document.getElementById('signupPassword').value.trim();
+        const nickname = document.getElementById('signupNickname').value.trim();
+        const contact = document.getElementById('signupContact').value.trim() || `@${username}`;
+
+        if (accountsDb[username]) {
+          showToast('이미 사용 중인 아이디입니다. 다른 아이디를 입력해 주세요.', 'error');
+          return;
+        }
+
+        accountsDb[username] = {
+          username,
+          password,
+          nickname,
+          contact,
+          data: {
+            selectedGeckoId: 'gecko_' + Date.now(),
+            geckos: [
+              {
+                id: 'gecko_' + Date.now(),
+                name: '첫째 게코',
+                species: '크레스티드 게코',
+                morph: '노멀',
+                birthday: todayKey,
+                specialNotes: '새로 입양한 소중한 반려 도마뱀이에요!',
+                photo: DEFAULT_GECKO_AVATAR,
+                logs: {},
+              },
+            ],
+            posts: JSON.parse(JSON.stringify(state.posts || [])),
+          },
+        };
+
+        activeUsername = username;
+        state = accountsDb[activeUsername].data;
+        saveState();
+        renderAll();
+        accountModal.classList.add('hidden');
+        signupForm.reset();
+        showToast(`🎉 '${nickname}' 집사님 회원가입 완료! 내 도마뱀방이 생성되었어요.`);
+      });
+
+      // =========================================================
+      // 12. KEEPER COMMUNITY FEED
+      // =========================================================
+      function renderCommunity() {
+        const feedEl = document.getElementById('communityFeed');
+        const filtered =
+          activeCommunityFilter === 'ALL'
+            ? state.posts
+            : state.posts.filter((p) => p.species === activeCommunityFilter);
+
+        if (filtered.length === 0) {
+          feedEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-8 text-center border border-stone-200/80 text-muted text-sm">
+              해당 도마뱀 종의 게시글이 아직 없어요. 첫 번째 집사 이야기를 남겨보세요! 🦎
+            </div>
+          `;
+          return;
+        }
+
+        feedEl.innerHTML = filtered
+          .map((post) => {
+            const commentsHtml = (post.comments || [])
+              .map(
+                (c) => `
+                <div class="flex items-start gap-2 text-xs bg-cream px-3 py-2 rounded-xl">
+                  <span class="font-bold text-mintDeep shrink-0">${escapeHtml(c.author)}</span>
+                  <span class="text-ink">${escapeHtml(c.text)}</span>
+                </div>
+              `
+              )
+              .join('');
+
+            return `
+              <article class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-card space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-mintSoft text-mintDeep text-[11px] font-bold">${escapeHtml(post.category)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-butterSoft text-amber-900 text-[11px] font-bold">🦎 ${escapeHtml(post.species)}</span>
+                  </div>
+                  <span class="text-xs text-muted">${escapeHtml(post.author)} · ${escapeHtml(post.createdAt)}</span>
+                </div>
+
+                <div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-ink">${escapeHtml(post.title)}</h3>
+                  <p class="text-xs sm:text-sm text-ink/85 leading-relaxed mt-1.5 whitespace-pre-line">${escapeHtml(post.content)}</p>
+                </div>
+
+                <div class="flex items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    data-like-id="${post.id}"
+                    class="like-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      post.likedByMe ? 'bg-coralSoft text-coralDeep' : 'bg-warmSand text-muted hover:text-ink'
+                    }"
+                  >
+                    <span>${post.likedByMe ? '❤️' : '🤍'}</span>
+                    <span>공감 ${post.likes}</span>
+                  </button>
+                  <span class="text-xs text-muted font-semibold">💬 댓글 ${(post.comments || []).length}개</span>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-stone-100">
+                  ${commentsHtml}
+                  <form data-comment-post="${post.id}" class="comment-form flex gap-2 pt-1">
+                    <input
+                      type="text"
+                      required
+                      placeholder="따뜻한 집사 댓글을 남겨보세요..."
+                      class="flex-1 px-3 py-2 rounded-xl bg-cream border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    />
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-mintDeep text-white text-xs font-bold shrink-0 cursor-pointer">등록</button>
+                  </form>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        feedEl.querySelectorAll('.like-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const post = state.posts.find((p) => p.id === btn.dataset.likeId);
+            if (!post) return;
+            post.likedByMe = !post.likedByMe;
+            post.likes += post.likedByMe ? 1 : -1;
+            saveState();
+            renderCommunity();
+          });
+        });
+
+        feedEl.querySelectorAll('.comment-form').forEach((form) => {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = form.querySelector('input');
+            const text = input.value.trim();
+            if (!text) return;
+            const post = state.posts.find((p) => p.id === form.dataset.commentPost);
+            if (!post) return;
+            if (!post.comments) post.comments = [];
+            const acc = getCurrentAccount();
+            post.comments.push({
+              author: acc.nickname || '크레집사',
+              text,
+            });
+            saveState();
+            renderCommunity();
+            showToast('💬 댓글이 등록되었어요!');
+          });
+        });
+      }
+
+      document.getElementById('togglePostFormBtn').addEventListener('click', () => {
+        const g = getCurrentGecko();
+        document.getElementById('postSpeciesTag').value = g.species || '크레스티드 게코';
+        document.getElementById('newPostCard').classList.toggle('hidden');
+      });
+
+      document.getElementById('cancelPostBtn').addEventListener('click', () => {
+        document.getElementById('newPostCard').classList.add('hidden');
+      });
+
+      document.getElementById('communityPostForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const category = document.getElementById('postCategory').value;
+        const species = document.getElementById('postSpeciesTag').value;
+        const title = document.getElementById('postTitle').value.trim();
+        const content = document.getElementById('postContent').value.trim();
+
+        if (!title || !content) return;
+        const acc = getCurrentAccount();
+
+        state.posts.unshift({
+          id: 'post_' + Date.now(),
+          author: acc.nickname || '크레집사',
+          species,
+          category,
+          title,
+          content,
+          likes: 1,
+          likedByMe: true,
+          createdAt: '방금 전',
+          comments: [],
+        });
+
+        saveState();
+        document.getElementById('communityPostForm').reset();
+        document.getElementById('newPostCard').classList.add('hidden');
+        renderCommunity();
+        showToast('📝 집사 소통방에 새 글이 올라갔어요!');
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCommunityFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            const active = b.dataset.filter === activeCommunityFilter;
+            b.className = active
+              ? 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-mintDeep text-white cursor-pointer'
+              : 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-muted border border-stone-200 hover:text-ink cursor-pointer';
+          });
+          renderCommunity();
+        });
+      });
+
+      // =========================================================
+      // 13. INITIAL RENDER
+      // =========================================================
+      function renderAll() {
+        renderAccountHeader();
+        renderGeckoSwitcher();
+        renderProfile();
+        renderAiCareCard();
+        renderCalendar();
+        renderWeightChart();
+        populateLogForm(selectedDateKey);
+        renderCommunity();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
